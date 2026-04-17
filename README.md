@@ -31,5 +31,4 @@ You must have [Spicetify CLI](https://spicetify.app/docs/getting-started) instal
    ```
    spicetify config extensions volumeScroll.js
    spicetify apply
-
    ```
