@@ -3,6 +3,7 @@
   const VOLUME_AREA_SELECTOR = '.VolumeBar, [class*="VolumeBar"], .volume-bar, [class*="volume-bar"]';
 
   const label = document.createElement("div");
+  label.id = "vol-indicator-snapping";
   Object.assign(label.style, {
     position: "fixed",
     bottom: "100px",
@@ -32,22 +33,24 @@
   };
 
   window.addEventListener("wheel", (e) => {
-    // 1. Check for the element directly
     let inArea = e.target.closest(VOLUME_AREA_SELECTOR);
 
-    // 2. BACKUP: Coordinate Check
-    // If we didn't find the element, check if the cursor is in the bottom-right quad
-    // where the volume bar usually lives (roughly the last 300px of the screen)
     if (!inArea) {
         const volumeBarEl = document.querySelector(VOLUME_AREA_SELECTOR);
         if (volumeBarEl) {
             const rect = volumeBarEl.getBoundingClientRect();
-            const padding = 30; // 30px "invisible" buffer in all directions
             
-            if (e.clientX >= rect.left - padding && 
-                e.clientX <= rect.right + padding &&
-                e.clientY >= rect.top - padding && 
-                e.clientY <= rect.bottom + padding) {
+            // --- THE RIGHT-SIDE FIX ---
+            // sidePaddingLeft: catch the icon to the left
+            // sidePaddingRight: very large to catch the entire right corner of the app
+            const sidePaddingLeft = 40; 
+            const sidePaddingRight = 500; 
+            const topPadding = 30;
+            
+            const horizontalMatch = e.clientX >= (rect.left - sidePaddingLeft) && e.clientX <= (rect.right + sidePaddingRight);
+            const verticalMatch = e.clientY >= (rect.top - topPadding);
+
+            if (horizontalMatch && verticalMatch) {
                 inArea = true;
             }
         }
@@ -55,7 +58,6 @@
 
     if (!inArea) return;
 
-    // --- INTERCEPT ---
     e.stopImmediatePropagation();
     e.preventDefault();
 
@@ -64,13 +66,10 @@
     const dir = e.deltaY < 0 ? 1 : -1;
     
     let next = current + (dir * step);
-
-    // Precision Rounding
     next = Math.round(next / step) * step;
 
     if (next < 0.01) next = 0;
     if (next > 0.99) next = 1;
-
     next = Math.min(1, Math.max(0, next));
     
     Spicetify.Player.setVolume(next);
@@ -88,7 +87,7 @@
       setTimeout(init, 500);
       return;
     }
-    console.log("VolumeScroll: Coordinate-Aware Active");
+    console.log("VolumeScroll: Right-Heavy Hitbox Active");
   };
 
   init();
