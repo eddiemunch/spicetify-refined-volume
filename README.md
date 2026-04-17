@@ -57,3 +57,6 @@ If you need to find the folders manually:
 | **Linux** | `~/.config/spicetify/Extensions/` or `~/.spicetify/Extensions/` |
 
 ---
+
+#  Known Issues
+- Manually adjusting the slider (using your cursor) has slow, laggy updates on the volume display.
