@@ -1,4 +1,4 @@
-A refined, "human-written" JavaScript snippet for **Spicetify** that adds intuitive volume controls to the Spotify Desktop client. 
+JavaScript snippet for **Spicetify** that adds intuitive volume controls to the Spotify Desktop client. 
 
 This script allows you to control volume by scrolling anywhere over the right-hand control section and provides a clean, modern visual indicator so you always know your exact volume level.
 
