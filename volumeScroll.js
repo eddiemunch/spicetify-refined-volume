@@ -1,93 +1,110 @@
-(function volumeScrollPureSnapping() {
+(function volumeScrollRefactored() {
+  /**
+   * CONFIGURATION & SELECTORS
+   */
   const STEPS = { normal: 0.05, shift: 0.10, ctrl: 0.01 };
-  const VOLUME_AREA_SELECTOR = '.VolumeBar, [class*="VolumeBar"], .volume-bar, [class*="volume-bar"]';
+  
+  // Broadening the selector to catch the entire volume control area
+  const VOLUME_AREA_SELECTOR = '.VolumeBar, [data-testid="volume-bar"], .volume-bar';
+  const TARGET_CONTAINER = '.main-nowPlayingBar-right'; 
+  const INDICATOR_ID = 'vol-indicator-refined';
 
+  // 1. INJECT STYLES
+  const style = document.createElement("style");
+  style.textContent = `
+    #${INDICATOR_ID} {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #1db954;
+      color: #000;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 800;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #${INDICATOR_ID}.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 2. CREATE INDICATOR
   const label = document.createElement("div");
-  label.id = "vol-indicator-snapping";
-  Object.assign(label.style, {
-    position: "fixed",
-    bottom: "100px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    background: "#1db954",
-    color: "#000",
-    padding: "6px 16px",
-    borderRadius: "25px",
-    fontSize: "14px",
-    fontWeight: "900",
-    zIndex: "10000",
-    opacity: "0",
-    pointerEvents: "none",
-    boxShadow: "0 6px 15px rgba(0,0,0,0.4)",
-    transition: "opacity 0.2s ease",
-    display: "block"
-  });
+  label.id = INDICATOR_ID;
   document.body.appendChild(label);
 
   let hideTimer;
-  const showLabel = (vol) => {
+  let isHovering = false;
+  
+  const showLabel = (vol, persist = false) => {
     clearTimeout(hideTimer);
     label.textContent = `${Math.round(vol * 100)}% Volume`;
-    label.style.opacity = "1";
-    hideTimer = setTimeout(() => { label.style.opacity = "0"; }, 1500); 
+    label.classList.add('is-visible');
+    
+    if (!persist && !isHovering) {
+      hideTimer = setTimeout(() => label.classList.remove('is-visible'), 1200);
+    }
   };
 
-  window.addEventListener("wheel", (e) => {
-    let inArea = e.target.closest(VOLUME_AREA_SELECTOR);
+  // 3. CORE LOGIC
+  const handleScroll = (e) => {
+    if (!e.target.closest(TARGET_CONTAINER)) return;
 
-    if (!inArea) {
-        const volumeBarEl = document.querySelector(VOLUME_AREA_SELECTOR);
-        if (volumeBarEl) {
-            const rect = volumeBarEl.getBoundingClientRect();
-            
-            // --- THE RIGHT-SIDE FIX ---
-            // sidePaddingLeft: catch the icon to the left
-            // sidePaddingRight: very large to catch the entire right corner of the app
-            const sidePaddingLeft = 40; 
-            const sidePaddingRight = 500; 
-            const topPadding = 30;
-            
-            const horizontalMatch = e.clientX >= (rect.left - sidePaddingLeft) && e.clientX <= (rect.right + sidePaddingRight);
-            const verticalMatch = e.clientY >= (rect.top - topPadding);
-
-            if (horizontalMatch && verticalMatch) {
-                inArea = true;
-            }
-        }
-    }
-
-    if (!inArea) return;
-
-    e.stopImmediatePropagation();
     e.preventDefault();
+    e.stopImmediatePropagation();
 
-    const current = Spicetify.Player.getVolume();
+    const currentVol = Spicetify.Player.getVolume();
     const step = e.shiftKey ? STEPS.shift : (e.ctrlKey ? STEPS.ctrl : STEPS.normal);
-    const dir = e.deltaY < 0 ? 1 : -1;
-    
-    let next = current + (dir * step);
-    next = Math.round(next / step) * step;
+    const direction = e.deltaY < 0 ? 1 : -1;
 
-    if (next < 0.01) next = 0;
-    if (next > 0.99) next = 1;
-    next = Math.min(1, Math.max(0, next));
-    
-    Spicetify.Player.setVolume(next);
-    showLabel(next);
-  }, { passive: false, capture: true });
+    let nextVol = Math.round((currentVol + direction * step) / step) * step;
+    nextVol = Math.max(0, Math.min(1, nextVol));
 
-  document.addEventListener("mouseover", (e) => {
-    if (e.target.closest(VOLUME_AREA_SELECTOR)) {
-        showLabel(Spicetify.Player.getVolume());
+    Spicetify.Player.setVolume(nextVol);
+    showLabel(nextVol);
+  };
+
+  const handleHover = (e) => {
+    const target = e.target.closest(VOLUME_AREA_SELECTOR);
+    
+    if (target) {
+      isHovering = (e.type === 'mouseover' || e.type === 'mouseenter');
+      if (isHovering) {
+        showLabel(Spicetify.Player.getVolume(), true);
+      } else {
+        hideTimer = setTimeout(() => label.classList.remove('is-visible'), 800);
+      }
     }
-  });
+  };
 
+  // 4. INITIALIZATION
   const init = () => {
     if (!window.Spicetify?.Player?.setVolume) {
-      setTimeout(init, 500);
+      setTimeout(init, 300);
       return;
     }
-    console.log("VolumeScroll: Right-Heavy Hitbox Active");
+
+    // Scroll Listener
+    window.addEventListener("wheel", handleScroll, { passive: false, capture: true });
+    
+    // Hover Listeners
+    document.addEventListener("mouseover", handleHover, true);
+    document.addEventListener("mouseout", handleHover, true);
+
+    // Dynamic Update: If volume changes by any other means (clicks), show the label
+    Spicetify.Player.addEventListener("volumechange", () => {
+      showLabel(Spicetify.Player.getVolume());
+    });
+    
+    console.log("VolumeScroll: Enhanced Hover & Global Volume Listener active.");
   };
 
   init();
