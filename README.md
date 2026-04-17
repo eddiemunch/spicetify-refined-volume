@@ -29,4 +29,3 @@ A polished Spicetify extension that replaces Spotify's native volume scrolling w
 - **Event Interception**: Uses `capture: true` and `stopImmediatePropagation()` to block native Spotify listeners.
 - **Coordinate Tracking**: Implements `getBoundingClientRect()` to maintain a reliable active area regardless of Spotify's dynamic UI updates.
 - **Performance**: Zero-dependency, lightweight vanilla JavaScript.
-"""
