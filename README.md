@@ -17,18 +17,43 @@ This script allows you to control volume by scrolling anywhere over the right-ha
 
 ---
 
-## 🚀 Installation
+## 💻 Platform-Specific Installation
 
-### 1. Requirements
-You must have [Spicetify CLI](https://spicetify.app/docs/getting-started) installed and configured.
+The volume extension works on all operating systems, but the file paths for your `Extensions` folder vary.
 
-### 2. Implementation
-1. Open your Spicetify `Extensions` folder.
-2. Create a new file named `volumeScroll.js`.
-3. Paste the provided script into this file.
-4. Run the following commands in your terminal:
-5. 
-   ```
-   spicetify config extensions volumeScroll.js
-   spicetify apply
-   ```
+### 1. Locate your Extensions Folder
+Open your terminal/command prompt and run:
+`spicetify path extensions`
+
+This will print the exact folder where you need to save the `volumeScroll.js` file.
+
+### 2. Save the Script
+Create a file named `volumeScroll.js` in that folder and paste the "Rescue" code from above.
+
+### 3. Apply via Terminal
+Depending on your OS, run the following commands:
+
+#### **🪟 Windows (PowerShell)**
+```powershell
+spicetify config extensions volumeScroll.js
+spicetify apply
+```
+
+#### **🐧 Linux / 🍎 macOS (Bash/Zsh)**
+```bash
+spicetify config extensions volumeScroll.js
+spicetify apply
+```
+
+---
+
+## 📁 Default Path Reference
+If you need to find the folders manually:
+
+| OS | Path |
+| :--- | :--- |
+| **Windows** | `%AppData%\Spicetify\Extensions\` |
+| **macOS** | `~/.spicetify/Extensions/` |
+| **Linux** | `~/.config/spicetify/Extensions/` or `~/.spicetify/Extensions/` |
+
+---
