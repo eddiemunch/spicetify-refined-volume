@@ -24,16 +24,9 @@ A polished Spicetify extension that replaces Spotify's native volume scrolling w
     spicetify apply
     ```
 
-## Why this extension?
-
-Spotify's default volume behavior uses a logarithmic scale that can feel inconsistent when scrolling. This extension intercepts those events at the window level, providing a linear-feeling, step-based alternative that respects your intended volume changes without "drifting" or odd values.
-
 ## Technical Details
 
 - **Event Interception**: Uses `capture: true` and `stopImmediatePropagation()` to block native Spotify listeners.
 - **Coordinate Tracking**: Implements `getBoundingClientRect()` to maintain a reliable active area regardless of Spotify's dynamic UI updates.
 - **Performance**: Zero-dependency, lightweight vanilla JavaScript.
 """
-
-with open("README.md", "w") as f:
-    f.write(readme_content)
