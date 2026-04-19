@@ -31,20 +31,12 @@ This will print the exact folder where you need to save the `volumeScroll.js` fi
 Create a file named `volumeScroll.js` in that folder and paste the "Rescue" code from above.
 
 ### 3. Apply via Terminal
-Depending on your OS, run the following commands:
+Run the following commands:
 
-#### **🪟 Windows (PowerShell)**
-```powershell
-spicetify config extensions volumeScroll.js
-spicetify apply
-```
-
-#### **🐧 Linux / 🍎 macOS (Bash/Zsh)**
 ```bash
 spicetify config extensions volumeScroll.js
 spicetify apply
 ```
-
 ---
 
 ## 📁 Default Path Reference
