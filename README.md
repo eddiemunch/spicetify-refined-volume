@@ -1,4 +1,4 @@
-JavaScript snippet for **Spicetify** that adds intuitive volume controls to the Spotify Desktop client. 
+JavaScript snippet for [Spicetify](https://spicetify.app/) that adds intuitive volume controls to the Spotify Desktop client. 
 
 This script allows you to control volume by scrolling anywhere over the right-hand control section and provides a clean, modern visual indicator so you always know your exact volume level.
 
@@ -21,16 +21,19 @@ This script allows you to control volume by scrolling anywhere over the right-ha
 
 The volume extension works on all operating systems, but the file paths for your `Extensions` folder vary.
 
-### 1. Locate your Extensions Folder
+### 1. Install Spicetify
+You may already have Spicetify installed. If not, follow [this](https://spicetify.app/).
+
+### 2. Locate your Extensions Folder
 Open your terminal/command prompt and run:
 `spicetify path extensions`
 
 This will print the exact folder where you need to save the `volumeScroll.js` file.
 
-### 2. Save the Script
+### 3. Save the Script
 Create a file named `volumeScroll.js` in that folder and paste the "Rescue" code from above.
 
-### 3. Apply via Terminal
+### 4. Apply via Terminal
 Run the following commands:
 
 ```bash
